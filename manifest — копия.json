@@ -1,0 +1,8 @@
+{
+  "name": "Крестики-нолики",
+  "short_name": "XO",
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#4caf50",
+  "background_color": "#ffffff"
+}

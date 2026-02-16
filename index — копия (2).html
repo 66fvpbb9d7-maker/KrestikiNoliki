@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Крестики-нолики</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#4caf50">
+
+  <!-- iOS -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="XO">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <style>
+    :root {
+      --bg: #f2f2f2;
+      --card: #ffffff;
+      --text: #222;
+      --accent: #4caf50;
+      --cell: #e0e0e0;
+    }
+
+    body.dark {
+      --bg: #121212;
+      --card: #1e1e1e;
+      --text: #ffffff;
+      --accent: #81c784;
+      --cell: #333;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      transition: 0.3s;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+      text-align: center;
+    }
+
+    h1, h2 {
+      margin-top: 0;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 16px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      background: var(--accent);
+      color: white;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 2px solid var(--accent);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .theme {
+      margin-top: 15px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    /* GAME */
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .cell {
+      height: 90px;
+      background: var(--cell);
+      border-radius: 14px;
+      font-size: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    ol {
+      text-align: left;
+      padding-left: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- START -->
+  <div class="card" id="start">
+    <h1>❌ Крестики-нолики ⭕</h1>
+    <p>Игра работает даже без интернета</p>
+
+    <button onclick="goGame()">Играть</button>
+    <button class="secondary" onclick="goTutorial()">Скачать приложение</button>
+
+    <div class="theme" onclick="toggleTheme()">🌗 Сменить тему</div>
+  </div>
+
+  <!-- TUTORIAL -->
+  <div class="card hidden" id="tutorial">
+    <h2>📲 Установка на iPhone</h2>
+    <ol>
+      <li>Открой сайт в Safari</li>
+      <li>Нажми «Поделиться»</li>
+      <li>Выбери «На экран Домой»</li>
+      <li>Готово 🎉</li>
+    </ol>
+    <button onclick="back()">Назад</button>
+  </div>
+
+  <!-- GAME -->
+  <div class="card hidden" id="game">
+    <div class="top">
+      <strong id="status">Ход: X</strong>
+      <span onclick="toggleTheme()" style="cursor:pointer">🌗</span>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <button onclick="reset()">Новая игра</button>
+  </div>
+
+<script>
+  const start = document.getElementById("start");
+  const tutorial = document.getElementById("tutorial");
+  const game = document.getElementById("game");
+  const board = document.getElementById("board");
+  const statusText = document.getElementById("status");
+
+  let player = "X";
+  let cells = Array(9).fill("");
+
+  const wins = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  function goGame() {
+    start.classList.add("hidden");
+    game.classList.remove("hidden");
+    draw();
+  }
+
+  function goTutorial() {
+    start.classList.add("hidden");
+    tutorial.classList.remove("hidden");
+  }
+
+  function back() {
+    tutorial.classList.add("hidden");
+    start.classList.remove("hidden");
+  }
+
+  function draw() {
+    board.innerHTML = "";
+    cells.fill("");
+    player = "X";
+    statusText.textContent = "Ход: X";
+
+    cells.forEach((_, i) => {
+      const c = document.createElement("div");
+      c.className = "cell";
+      c.onclick = () => move(i, c);
+      board.appendChild(c);
+    });
+  }
+
+  function move(i, cell) {
+    if (cells[i]) return;
+
+    cells[i] = player;
+    cell.textContent = player;
+
+    if (check()) {
+      statusText.textContent = `Победил ${player}!`;
+      return;
+    }
+
+    if (!cells.includes("")) {
+      statusText.textContent = "Ничья!";
+      return;
+    }
+
+    player = player === "X" ? "O" : "X";
+    statusText.textContent = `Ход: ${player}`;
+  }
+
+  function check() {
+    return wins.some(w => w.every(i => cells[i] === player));
+  }
+
+  function reset() {
+    draw();
+  }
+
+  function toggleTheme() {
+    document.body.classList.toggle("dark");
+  }
+
+  // SERVICE WORKER
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("service-worker.js");
+  }
+</script>
+
+</body>
+</html>
